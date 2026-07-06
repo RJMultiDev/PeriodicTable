@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
+import androidx.wear.compose.foundation.pager.rememberPagerState
 import androidx.wear.compose.material3.*
 import rj.periodictable.data.Element
 import rj.periodictable.data.elementsList
@@ -28,51 +29,119 @@ fun HomeScreen(
     onTableClick: () -> Unit,
     onCategoryClick: () -> Unit,
     onElementClick: (Int) -> Unit,
+    isDualFingerZoom: Boolean = true,
+    onToggleDualFingerZoom: (Boolean) -> Unit = {},
     viewModel: HomeViewModel = viewModel(),
 ) {
-    ScreenScaffold(timeText = { TimeText() }) {
-        ScalingLazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            item {
-                Text(
-                    text = "\u5143\u7d20\u5468\u671f\u8868",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(top = 20.dp, bottom = 8.dp),
-                )
-            }
+    val pagerState = rememberPagerState(pageCount = { 2 })
 
-            item {
-                Button(
-                    onClick = onTableClick,
-                    label = { Text("\u5468\u671f\u8868\u89c8\u89c8") },
-                    icon = { Icon(Icons.Default.TableView, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                    modifier = Modifier.fillMaxWidth(),
+    HorizontalPagerScaffold(pagerState = pagerState) {
+        AnimatedPage(pageIndex = 0, pagerState = pagerState) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                MainPage(
+                    onTableClick = onTableClick,
+                    onCategoryClick = onCategoryClick,
+                    onElementClick = onElementClick,
                 )
             }
-            item {
-                Button(
-                    onClick = onCategoryClick,
-                    label = { Text("\u6309\u5206\u7c7b\u6d4f\u89c8") },
-                    icon = { Icon(Icons.Default.Category, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                    modifier = Modifier.fillMaxWidth(),
+        }
+        AnimatedPage(pageIndex = 1, pagerState = pagerState) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                SettingsPage(
+                    isDualFingerZoom = isDualFingerZoom,
+                    onToggleDualFingerZoom = onToggleDualFingerZoom,
                 )
             }
+        }
+    }
+}
 
-            item {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "\u5168\u90e8\u5143\u7d20",
-                    style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.padding(bottom = 4.dp),
-                )
-            }
+@Composable
+private fun MainPage(
+    onTableClick: () -> Unit,
+    onCategoryClick: () -> Unit,
+    onElementClick: (Int) -> Unit,
+) {
+    ScalingLazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        item {
+            Text(
+                text = "\u5143\u7d20\u5468\u671f\u8868",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = 20.dp, bottom = 8.dp),
+            )
+        }
 
-            items(elementsList) { element ->
-                ElementChip(element = element, onClick = { onElementClick(element.atomicNumber) })
-            }
+        item {
+            Button(
+                onClick = onTableClick,
+                label = { Text("\u5468\u671f\u8868\u89c8\u89c8") },
+                icon = { Icon(Icons.Default.TableView, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        item {
+            Button(
+                onClick = onCategoryClick,
+                label = { Text("\u6309\u5206\u7c7b\u6d4f\u89c8") },
+                icon = { Icon(Icons.Default.Category, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "\u5168\u90e8\u5143\u7d20",
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.padding(bottom = 4.dp),
+            )
+        }
+
+        items(elementsList) { element ->
+            ElementChip(element = element, onClick = { onElementClick(element.atomicNumber) })
+        }
+    }
+}
+
+@Composable
+private fun SettingsPage(
+    isDualFingerZoom: Boolean,
+    onToggleDualFingerZoom: (Boolean) -> Unit,
+) {
+    ScalingLazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        item {
+            Text(
+                text = "\u8bbe\u7f6e",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = 20.dp, bottom = 12.dp),
+            )
+        }
+        item {
+            Button(
+                onClick = { onToggleDualFingerZoom(!isDualFingerZoom) },
+                label = {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("\u7f29\u653e\u6a21\u5f0f")
+                        Text(
+                            text = if (isDualFingerZoom) "\u53cc\u6307" else "\u5355\u6307",
+                            color = Color.Gray,
+                        )
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

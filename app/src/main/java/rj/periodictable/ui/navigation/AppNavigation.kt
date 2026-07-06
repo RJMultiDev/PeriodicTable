@@ -1,6 +1,10 @@
 package rj.periodictable.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -26,6 +30,7 @@ object Routes {
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
+    var isDualFingerZoom by remember { mutableStateOf(true) }
 
     NavHost(navController = navController, startDestination = Routes.HOME) {
         composable(Routes.HOME) {
@@ -33,12 +38,15 @@ fun AppNavigation() {
                 onTableClick = { navController.navigate(Routes.TABLE) },
                 onCategoryClick = { navController.navigate(Routes.CATEGORY_LIST) },
                 onElementClick = { navController.navigate(Routes.elementDetail(it)) },
+                isDualFingerZoom = isDualFingerZoom,
+                onToggleDualFingerZoom = { isDualFingerZoom = it },
             )
         }
         composable(Routes.TABLE) {
             PeriodicTableScreen(
                 onElementClick = { navController.navigate(Routes.elementDetail(it)) },
                 onBack = { navController.popBackStack() },
+                isDualFingerZoom = isDualFingerZoom,
             )
         }
         composable(Routes.CATEGORY_LIST) {
